@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Management Dashboard</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#eef2f7;
+padding:20px;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+}
+
+.header{
+text-align:center;
+margin-bottom:20px;
+}
+
+.header h1{
+color:#222;
+margin-bottom:10px;
+}
+
+.header p{
+font-size:18px;
+font-weight:bold;
+color:#555;
+}
+
+.dashboard{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+margin-bottom:20px;
+}
+
+.stat-card{
+background:white;
+padding:20px;
+border-radius:15px;
+text-align:center;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.stat-card h2{
+font-size:32px;
+color:#007bff;
+}
+
+.form-card{
+background:white;
+padding:20px;
+border-radius:15px;
+margin-bottom:20px;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.form-card h2{
+margin-bottom:15px;
+}
+
+input{
+width:100%;
+padding:12px;
+margin-bottom:12px;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+button{
+padding:12px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.add-btn{
+width:100%;
+background:#28a745;
+color:white;
+}
+
+.delete-btn{
+background:#dc3545;
+color:white;
+width:100%;
+margin-top:10px;
+}
+
+.student-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+gap:15px;
+}
+
+.student-card{
+background:white;
+padding:20px;
+border-radius:15px;
+box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.student-card h3{
+color:#007bff;
+margin-bottom:10px;
+}
+
+.student-card p{
+margin:6px 0;
+}
+
+footer{
+text-align:center;
+margin-top:25px;
+padding:15px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<h1>Student Management Dashboard</h1>
+<p>Developed by Allu Bhargavi</p>
+</div>
+
+<div class="dashboard">
+
+<div class="stat-card">
+<h2 id="totalStudents">0</h2>
+<p>Total Students</p>
+</div>
+
+<div class="stat-card">
+<h2 id="averageAttendance">0%</h2>
+<p>Average Attendance</p>
+</div>
+
+<div class="stat-card">
+<h2 id="highestAttendance">0%</h2>
+<p>Highest Attendance</p>
+</div>
+
+<div class="stat-card">
+<h2 id="totalCourses">0</h2>
+<p>Total Courses</p>
+</div>
+
+</div>
+
+<div class="form-card">
+
+<h2>Add New Student</h2>
+
+<input
+type="text"
+id="studentName"
+placeholder="Enter Student Name">
+
+<input
+type="text"
+id="studentCourse"
+placeholder="Enter Course Name">
+
+<button
+class="add-btn"
+onclick="addStudent()">
+Add Student
+</button>
+
+</div>
+
+<div class="form-card">
+
+<h2>Search Student</h2>
+
+<input
+type="text"
+id="searchInput"
+placeholder="Search by Name"
+onkeyup="renderStudents()">
+
+</div>
+
+<div id="studentGrid" class="student-grid"></div>
+
+<footer>
+Student Dashboard Project | Allu Bhargavi
+</footer>
+
+</div>
+
+<script>
+
+let students = [
+{
+id:1,
+name:"Allu Bhargavi",
+course:"React Development",
+attendance:95
+},
+{
+id:2,
+name:"Allu Jyothi",
+course:"Web Development",
+attendance:92
+},
+{
+id:3,
+name:"Allu Kusuma",
+course:"Frontend Development",
+attendance:98
+}
+];
+
+function getStatus(attendance){
+if(attendance >= 95) return "Excellent";
+if(attendance >= 85) return "Good";
+return "Needs Improvement";
+}
+
+function addStudent(){
+
+const name =
+document.getElementById("studentName").value;
+
+const course =
+document.getElementById("studentCourse").value;
+
+if(name === "" || course === ""){
+alert("Please fill all fields");
+return;
+}
+
+students.push({
+id:Date.now(),
+name:name,
+course:course,
+attendance:Math.floor(Math.random()*21)+80
+});
+
+document.getElementById("studentName").value="";
+document.getElementById("studentCourse").value="";
+
+renderStudents();
+}
+
+function deleteStudent(id){
+
+if(confirm("Delete this student?")){
+
+students =
+students.filter(
+student => student.id !== id
+);
+
+renderStudents();
+
+}
+}
+
+function updateStats(){
+
+document.getElementById("totalStudents")
+.textContent = students.length;
+
+const avg =
+Math.round(
+students.reduce(
+(sum,s)=>sum+s.attendance,0
+)/students.length
+);
+
+document.getElementById("averageAttendance")
+.textContent = avg + "%";
+
+document.getElementById("highestAttendance")
+.textContent =
+Math.max(...students.map(
+s=>s.attendance
+)) + "%";
+
+document.getElementById("totalCourses")
+.textContent =
+new Set(
+students.map(s=>s.course)
+).size;
+}
+
+function renderStudents(){
+
+const search =
+document.getElementById("searchInput")
+.value.toLowerCase();
+
+const filtered =
+students.filter(student =>
+student.name.toLowerCase()
+.includes(search)
+);
+
+let html = "";
+
+filtered.forEach(student => {
+
+html += `
+<div class="student-card">
+
+<h3>${student.name}</h3>
+
+<p><strong>Course:</strong>
+${student.course}</p>
+
+<p><strong>Attendance:</strong>
+${student.attendance}%</p>
+
+<p><strong>Status:</strong>
+${getStatus(student.attendance)}</p>
+
+<button
+class="delete-btn"
+onclick="deleteStudent(${student.id})">
+Delete Student
+</button>
+
+</div>
+`;
+
+});
+
+if(filtered.length === 0){
+html = "<h2>No Students Found</h2>";
+}
+
+document.getElementById("studentGrid")
+.innerHTML = html;
+
+updateStats();
+}
+
+renderStudents();
+
+</script>
+
+</body>
+</html>
